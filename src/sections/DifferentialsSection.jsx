@@ -209,7 +209,7 @@ const LayerSequence = () => {
   return (
     <section ref={sectionRef} id="diferenciais" data-nav="dark" className="relative bg-[#08070B] text-white">
       <div ref={stageRef} className="relative h-[100svh] w-full overflow-hidden">
-        <div className="mx-auto grid h-full w-full max-w-[1400px] grid-rows-[1fr_auto] px-6 pt-20 md:px-12 lg:grid-cols-[1fr_1fr] lg:grid-rows-1 lg:pt-0">
+        <div data-stage-content className="mx-auto grid h-full w-full max-w-[1400px] grid-rows-[1fr_auto] px-6 pt-20 md:px-12 lg:grid-cols-[1fr_1fr] lg:grid-rows-1 lg:pt-0">
           <div className="relative order-2 min-h-[38svh] lg:order-1 lg:min-h-0">
             <div data-intro className="absolute inset-0 flex items-start lg:items-center">
               <Intro className="w-full" />

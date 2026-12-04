@@ -15,10 +15,22 @@ const navLinks = [
   { label: 'Contato', href: '/contato' },
 ];
 
+// Seção visível -> link do menu que fica marcado.
+const SECTION_TO_LINK = {
+  hero: '/',
+  diferenciais: '/',
+  'quem-sou-eu': '/#quem-sou-eu',
+  services: '/#services',
+  avaliacoes: '/#avaliacoes',
+  testimonials: '/#avaliacoes',
+  localizacao: '/#localizacao',
+};
+
 const Navbar = ({ currentPath = '/' }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const [section, setSection] = useState('');
   const menuButtonRef = useRef(null);
   const headerRef = useRef(null);
 
@@ -32,6 +44,12 @@ const Navbar = ({ currentPath = '/' }) => {
         .elementsFromPoint(window.innerWidth / 2, 40)
         .find((el) => !headerRef.current?.contains(el));
       setDark(Boolean(under?.closest('[data-nav="dark"]')));
+      const probe = window.innerHeight * 0.45;
+      let current = '';
+      document.querySelectorAll('main section[id]').forEach((el) => {
+        if (el.getBoundingClientRect().top <= probe) current = el.id;
+      });
+      setSection(SECTION_TO_LINK[current] ?? 'nenhum');
     };
     const handleScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
@@ -49,6 +67,8 @@ const Navbar = ({ currentPath = '/' }) => {
   }, [currentPath]);
 
   const onDark = dark && !menuOpen;
+  const isActive = (href) =>
+    currentPath === '/' ? href === (section || '/') : currentPath === href;
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -99,7 +119,7 @@ const Navbar = ({ currentPath = '/' }) => {
 
         <ul className="hidden items-center gap-8 md:flex">
           {navLinks.map((link) => {
-            const active = currentPath === link.href || (link.href === '/' && currentPath === '/');
+            const active = isActive(link.href);
 
             return (
               <li key={link.label}>
@@ -160,7 +180,7 @@ const Navbar = ({ currentPath = '/' }) => {
           <div id="menu-mobile" className="absolute left-0 right-0 top-[calc(100%+10px)] rounded-lg border border-black/5 bg-white p-3 shadow-[0_20px_60px_rgba(0,0,0,0.08)] md:hidden">
             <ul className="grid gap-1">
               {navLinks.map((link) => {
-                const active = currentPath === link.href || (link.href === '/' && currentPath === '/');
+                const active = isActive(link.href);
 
                 return (
                   <li key={link.label}>

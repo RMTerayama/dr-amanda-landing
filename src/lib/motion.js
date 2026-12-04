@@ -52,4 +52,26 @@ export const scrollToTarget = (target, { immediate = false } = {}) => {
   }
 };
 
+// Botões marcados com data-magnetic seguem levemente o cursor (só em mouse/trackpad).
+export const startMagnetic = () => {
+  if (prefersReducedMotion() || !window.matchMedia('(pointer: fine)').matches) return () => {};
+  const onMove = (event) => {
+    const el = event.target.closest?.('[data-magnetic]');
+    document.querySelectorAll('[data-magnetic][data-pulled]').forEach((other) => {
+      if (other !== el) {
+        other.removeAttribute('data-pulled');
+        gsap.to(other, { x: 0, y: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' });
+      }
+    });
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const x = event.clientX - (rect.left + rect.width / 2);
+    const y = event.clientY - (rect.top + rect.height / 2);
+    el.setAttribute('data-pulled', '');
+    gsap.to(el, { x: x * 0.28, y: y * 0.4, duration: 0.5, ease: 'power3.out' });
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  return () => window.removeEventListener('pointermove', onMove);
+};
+
 export { gsap, ScrollTrigger, useGSAP };

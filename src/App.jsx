@@ -8,7 +8,7 @@ import LocationPage from './pages/LocationPage';
 import TreatmentsPage from './pages/TreatmentsPage';
 import FooterSection from './sections/FooterSection';
 import { faqItems, siteInfo, treatmentSeoBlocks } from './data/site';
-import { ScrollTrigger, scrollToTarget, startSmoothScroll } from './lib/motion';
+import { ScrollTrigger, scrollToTarget, startMagnetic, startSmoothScroll } from './lib/motion';
 
 const normalizePath = (pathname) => {
   const cleanPath = pathname.replace(/\/+$/, '');
@@ -117,6 +117,7 @@ function App() {
   const Page = route.component;
 
   useEffect(() => startSmoothScroll(), []);
+  useEffect(() => startMagnetic(), []);
 
   useEffect(() => {
     const handlePopState = () => setCurrentPath(normalizePath(window.location.pathname));

@@ -23,7 +23,8 @@ const HeroSection = () => {
         .from('[data-hero-img]', { scale: 1.35, duration: 2.4 }, 0.1)
         .from('[data-hero-line]', { yPercent: 110, duration: 1.3, stagger: 0.09 }, 0.45)
         .from('[data-hero-fade]', { autoAlpha: 0, y: 24, duration: 1.1, stagger: 0.08 }, 0.95)
-        .from('[data-hero-rule]', { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, 0.9);
+        .from('[data-hero-rule]', { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, 0.9)
+        .fromTo('[data-hero-arch]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, ease: 'expo.inOut' }, 0.5);
 
       // Saída cinematográfica: o retrato se afasta e escurece, o texto sobe mais rápido (profundidade).
       const exit = gsap.timeline({
@@ -32,6 +33,7 @@ const HeroSection = () => {
       exit
         .to('[data-hero-img]', { yPercent: 12, ease: 'none' }, 0)
         .to('[data-hero-frame]', { scale: 0.9, autoAlpha: 0.35, ease: 'none' }, 0)
+        .to('[data-hero-arch-wrap]', { scale: 1.12, autoAlpha: 0, ease: 'none' }, 0)
         .to('[data-hero-copy]', { yPercent: -18, autoAlpha: 0, ease: 'none' }, 0);
     },
     { scope: heroRef }
@@ -73,6 +75,7 @@ const HeroSection = () => {
           <div data-hero-fade className="mt-10 grid gap-3 sm:flex sm:flex-row">
             <WhatsAppButton
               className="w-full sm:w-auto"
+              magnetic
               variant="light"
               message="Olá, Dra. Amanda! Gostaria de agendar uma avaliação odontológica em Três Lagoas."
             >
@@ -108,7 +111,25 @@ const HeroSection = () => {
           </div>
         </div>
 
-        <div className="mx-auto w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[460px]">
+        <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[460px]">
+          <svg
+            data-hero-arch-wrap
+            className="pointer-events-none absolute -inset-x-4 -top-4 aspect-[4/5] w-[calc(100%+2rem)] overflow-visible"
+            viewBox="0 0 100 125"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              data-hero-arch
+              d="M0 125 V50 A50 50 0 0 1 100 50 V125"
+              fill="none"
+              stroke="#CDB8F5"
+              strokeOpacity="0.6"
+              strokeWidth="0.3"
+              pathLength="1"
+              strokeDasharray="1"
+            />
+          </svg>
           <div
             data-hero-frame
             className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-white"
