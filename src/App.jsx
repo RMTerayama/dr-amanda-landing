@@ -8,22 +8,23 @@ import LocationPage from './pages/LocationPage';
 import TreatmentsPage from './pages/TreatmentsPage';
 import FooterSection from './sections/FooterSection';
 import { faqItems, siteInfo, treatmentSeoBlocks } from './data/site';
+import { ScrollTrigger, scrollToTarget, startSmoothScroll } from './lib/motion';
 
 const normalizePath = (pathname) => {
   const cleanPath = pathname.replace(/\/+$/, '');
   return cleanPath || '/';
 };
 
-const scrollToCurrentHash = () => {
+const scrollToCurrentHash = ({ immediate = true } = {}) => {
   const id = window.location.hash.replace('#', '');
   if (!id) {
-    window.scrollTo({ top: 0, left: 0 });
+    scrollToTarget(0, { immediate: true });
     return;
   }
 
   const target = document.getElementById(id);
   if (target) {
-    target.scrollIntoView({ block: 'start' });
+    scrollToTarget(target, { immediate });
   }
 };
 
@@ -115,6 +116,8 @@ function App() {
   const route = routes[currentPath] || routes['/'];
   const Page = route.component;
 
+  useEffect(() => startSmoothScroll(), []);
+
   useEffect(() => {
     const handlePopState = () => setCurrentPath(normalizePath(window.location.pathname));
 
@@ -133,10 +136,11 @@ function App() {
       if (!routes[nextPath]) return;
 
       event.preventDefault();
+      const samePage = nextPath === normalizePath(window.location.pathname);
       window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
       setCurrentPath(nextPath);
       window.requestAnimationFrame(() => {
-        scrollToCurrentHash();
+        scrollToCurrentHash({ immediate: !samePage });
       });
     };
 
@@ -203,7 +207,12 @@ function App() {
     }
     structuredData.textContent = JSON.stringify(buildStructuredData(baseUrl));
 
-    window.setTimeout(scrollToCurrentHash, 0);
+    // Recalcula os gatilhos de scroll da nova página (pins mudam a altura total).
+    const refresh = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      scrollToCurrentHash();
+    }, 60);
+    return () => window.clearTimeout(refresh);
   }, [currentPath, route.description, route.title]);
 
   return (

@@ -1,100 +1,38 @@
 import React, { useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
 import { ArrowRight, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import WhatsAppButton from '../components/WhatsAppButton';
 import drAmandaImg from '../assets/DrAmandaHero.webp';
 import { siteInfo } from '../data/site';
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion';
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+const titleLines = [
+  { text: 'Excelência em Estética' },
+  { text: 'do Sorriso e' },
+  { text: 'Reabilitação Oral', accent: true },
+];
 
 const HeroSection = () => {
   const heroRef = useRef(null);
 
   useGSAP(
     () => {
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion()) return;
 
-      if (prefersReducedMotion) {
-        return;
-      }
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 });
+      tl.fromTo('[data-hero-frame]', { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 0 0)' }, { clipPath: 'inset(0% 0% 0% 0% round 999px 999px 0 0)', duration: 1.8, ease: 'expo.inOut' }, 0)
+        .from('[data-hero-img]', { scale: 1.35, duration: 2.4 }, 0.1)
+        .from('[data-hero-line]', { yPercent: 110, duration: 1.3, stagger: 0.09 }, 0.45)
+        .from('[data-hero-fade]', { autoAlpha: 0, y: 24, duration: 1.1, stagger: 0.08 }, 0.95)
+        .from('[data-hero-rule]', { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, 0.9);
 
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl.from('[data-hero-badge]', {
-        autoAlpha: 0,
-        y: 14,
-        duration: 0.55,
-      })
-        .from(
-          '[data-hero-title-line]',
-          {
-            autoAlpha: 0,
-            y: 34,
-            duration: 0.82,
-            stagger: 0.08,
-          },
-          '-=0.22'
-        )
-        .from(
-          '[data-hero-copy]',
-          {
-            autoAlpha: 0,
-            y: 18,
-            duration: 0.62,
-          },
-          '-=0.42'
-        )
-        .from(
-          '[data-hero-ctas]',
-          {
-            autoAlpha: 0,
-            y: 16,
-            duration: 0.58,
-          },
-          '-=0.38'
-        )
-        .from(
-          '[data-hero-meta]',
-          {
-            autoAlpha: 0,
-            y: 14,
-            duration: 0.58,
-          },
-          '-=0.34'
-        )
-        .from(
-          '[data-hero-frame]',
-          {
-            autoAlpha: 0,
-            scale: 0.985,
-            y: 26,
-            duration: 0.86,
-          },
-          0.18
-        )
-        .from(
-          '[data-hero-note]',
-          {
-            autoAlpha: 0,
-            x: -18,
-            duration: 0.64,
-          },
-          '-=0.36'
-        );
-
-      gsap.to('[data-hero-parallax]', {
-        y: -26,
-        scale: 1.015,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: heroRef.current,
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
+      // Saída cinematográfica: o retrato se afasta e escurece, o texto sobe mais rápido (profundidade).
+      const exit = gsap.timeline({
+        scrollTrigger: { trigger: heroRef.current, start: 'top top', end: 'bottom top', scrub: true },
       });
+      exit
+        .to('[data-hero-img]', { yPercent: 12, ease: 'none' }, 0)
+        .to('[data-hero-frame]', { scale: 0.9, autoAlpha: 0.35, ease: 'none' }, 0)
+        .to('[data-hero-copy]', { yPercent: -18, autoAlpha: 0, ease: 'none' }, 0);
     },
     { scope: heroRef }
   );
@@ -103,81 +41,66 @@ const HeroSection = () => {
     <section
       ref={heroRef}
       id="hero"
-      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#FAFAFA] px-5 pb-12 pt-28 text-black sm:px-6 md:px-12 md:pb-20 md:pt-32"
+      data-nav="dark"
+      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#08070B] px-5 pb-16 pt-28 text-white sm:px-6 md:px-12 md:pt-32"
     >
-      <div
-        className="absolute inset-0 opacity-[0.025]"
-        style={{
-          backgroundImage:
-            'url("data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22noiseFilter%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.8%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23noiseFilter)%22/%3E%3C/svg%3E")',
-        }}
-      />
-
-      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] min-w-0 gap-10 lg:grid-cols-[1.02fr_0.98fr] lg:items-center">
-        <div className="max-w-full min-w-0">
-          <div
-            data-hero-badge
-            className="mb-6 inline-flex max-w-full items-center gap-3 rounded-full border border-black/10 bg-white/70 px-4 py-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-500 backdrop-blur sm:text-[10px]"
-          >
-            <MapPin className="h-4 w-4 text-[#5700B0]" aria-hidden="true" />
+      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] min-w-0 gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        <div data-hero-copy className="min-w-0">
+          <div data-hero-fade className="mb-8 inline-flex max-w-full items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.26em] text-white/55">
+            <MapPin className="h-4 w-4 shrink-0 text-[#CDB8F5]" aria-hidden="true" />
             <span className="truncate">Terrace Business Center | Centro</span>
           </div>
 
-          <h1 className="max-w-[calc(100vw-2.5rem)] text-[2.08rem] font-light leading-[1.04] tracking-tight text-neutral-950 sm:max-w-full sm:text-5xl md:text-6xl lg:max-w-5xl lg:text-7xl">
-            <span data-hero-title-line className="block">
-              Excelência em Estética
-            </span>
-            <span data-hero-title-line className="block">
-              do Sorriso e
-            </span>
-            <span data-hero-title-line className="block">
-              <span className="font-serif italic text-[#5700B0]">Reabilitação Oral</span>
-            </span>
+          <h1 className="text-[2.5rem] font-light leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[5.4rem]">
+            {titleLines.map((line) => (
+              <span key={line.text} className="block overflow-hidden pb-[0.08em]">
+                <span
+                  data-hero-line
+                  className={['block', line.accent ? 'font-serif italic text-[#CDB8F5]' : ''].join(' ')}
+                >
+                  {line.text}
+                </span>
+              </span>
+            ))}
           </h1>
 
-          <p
-            data-hero-copy
-            className="mt-7 max-w-2xl text-sm font-light leading-relaxed text-neutral-500 md:text-base"
-          >
+          <p data-hero-fade className="mt-8 max-w-xl text-sm font-light leading-relaxed text-white/60 md:text-base">
             Agende uma avaliação com a Dra. Amanda Miyuki para entender, com
             documentação e planejamento, o melhor caminho para clarear, restaurar,
             proteger ou reabilitar o seu sorriso.
           </p>
 
-          <div data-hero-ctas className="mt-9 grid gap-3 sm:flex sm:flex-row">
+          <div data-hero-fade className="mt-10 grid gap-3 sm:flex sm:flex-row">
             <WhatsAppButton
               className="w-full sm:w-auto"
-              variant="dark"
+              variant="light"
               message="Olá, Dra. Amanda! Gostaria de agendar uma avaliação odontológica em Três Lagoas."
             >
               Agendar avaliação
             </WhatsAppButton>
             <a
               href="/tratamentos"
-              className="inline-flex w-full min-w-0 items-center justify-center gap-3 rounded-full border border-black/15 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-black transition-colors duration-500 hover:border-[#5700B0] hover:text-[#5700B0] sm:w-auto sm:px-6 sm:tracking-[0.2em]"
+              className="group inline-flex w-full min-w-0 items-center justify-center gap-3 rounded-full border border-white/20 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-white transition-colors duration-500 hover:border-[#CDB8F5] hover:text-[#CDB8F5] sm:w-auto sm:px-6 sm:tracking-[0.2em]"
             >
               Ver tratamentos
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
             </a>
           </div>
 
-          <div data-hero-meta className="mt-9 max-w-3xl border-y border-neutral-200/80 py-5">
-            <dl className="grid gap-4 text-xs font-light leading-relaxed text-neutral-500 sm:grid-cols-2">
-              <div className="flex gap-3 sm:border-r sm:border-neutral-200 sm:pr-4">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5700B0]" aria-hidden="true" />
+          <div className="mt-12 max-w-2xl">
+            <div data-hero-rule className="h-px origin-left bg-white/15" />
+            <dl data-hero-fade className="grid gap-5 pt-6 text-xs font-light leading-relaxed text-white/55 sm:grid-cols-2">
+              <div className="flex gap-3">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#CDB8F5]" aria-hidden="true" />
                 <div>
-                  <dt className="font-semibold uppercase tracking-[0.18em] text-neutral-900">
-                    {siteInfo.cro}
-                  </dt>
+                  <dt className="font-semibold uppercase tracking-[0.18em] text-white">{siteInfo.cro}</dt>
                   <dd className="mt-1">{siteInfo.professionalName}</dd>
                 </div>
               </div>
-              <div className="flex gap-3 sm:pl-4">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#5700B0]" aria-hidden="true" />
+              <div className="flex gap-3">
+                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#CDB8F5]" aria-hidden="true" />
                 <div>
-                  <dt className="font-semibold uppercase tracking-[0.18em] text-neutral-900">
-                    Foco clínico
-                  </dt>
+                  <dt className="font-semibold uppercase tracking-[0.18em] text-white">Foco clínico</dt>
                   <dd className="mt-1">Estética, função, bruxismo e reabilitação</dd>
                 </div>
               </div>
@@ -185,15 +108,14 @@ const HeroSection = () => {
           </div>
         </div>
 
-        <div
-          data-hero-frame
-          className="relative mx-auto flex h-[430px] w-full max-w-[430px] min-w-0 items-end justify-center sm:h-[520px] md:h-[680px] lg:max-w-none"
-        >
-          <div className="absolute bottom-0 left-1/2 h-[82%] w-[88%] -translate-x-1/2 rounded-t-[220px] rounded-b-lg bg-[#5700B0]/[0.07]" />
-          <div className="relative h-full w-[88%] overflow-hidden rounded-t-[220px] rounded-b-lg border border-[#5700B0]/10 bg-[#f8f5fb] shadow-[0_34px_80px_rgba(36,20,48,0.11)]">
-            <div className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(135deg,rgba(87,0,176,0.035),rgba(255,255,255,0)_42%),linear-gradient(to_bottom,rgba(255,255,255,0)_55%,rgba(87,0,176,0.055))]" />
+        <div className="mx-auto w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[460px]">
+          <div
+            data-hero-frame
+            className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-white"
+            style={{ clipPath: 'inset(0% 0% 0% 0% round 999px 999px 0 0)' }}
+          >
             <img
-              data-hero-parallax
+              data-hero-img
               src={drAmandaImg}
               alt="Dra. Amanda Miyuki em clínica odontológica"
               fetchPriority="high"
@@ -201,20 +123,20 @@ const HeroSection = () => {
               className="h-full w-full object-cover object-top"
             />
           </div>
-
-          <div
-            data-hero-note
-            className="absolute bottom-6 left-0 max-w-[280px] border border-neutral-200 border-l-4 border-l-[#5700B0] bg-white py-4 pl-5 pr-4 text-neutral-950 shadow-[0_18px_42px_rgba(0,0,0,0.18)] md:bottom-9 md:max-w-[320px]"
-          >
-            <span className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
+          <div data-hero-fade className="mt-6 border-l border-[#CDB8F5]/60 pl-5">
+            <span className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.24em] text-white/40">
               Avaliação com planejamento
             </span>
-            <p className="text-sm font-medium leading-relaxed text-neutral-900">
+            <p className="max-w-sm text-sm font-light leading-relaxed text-white/75">
               Antes de indicar um tratamento, a consulta avalia estética, mordida,
               saúde bucal e seus objetivos.
             </p>
           </div>
         </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-0 left-1/2 hidden h-16 w-px -translate-x-1/2 overflow-hidden bg-white/10 md:block" aria-hidden="true">
+        <div className="hero-scroll-cue h-1/2 w-px bg-[#CDB8F5]" />
       </div>
     </section>
   );

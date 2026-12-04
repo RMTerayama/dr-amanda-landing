@@ -7,7 +7,7 @@ const smoothCurve = [0.22, 1, 0.36, 1];
 const LocationPage = () => {
   return (
     <>
-      <section className="bg-white px-6 pb-14 pt-32 text-black md:px-12 md:pb-20 md:pt-40">
+      <section className="bg-[#FBF9F6] px-6 pb-14 pt-32 text-black md:px-12 md:pb-20 md:pt-40">
         <Motion.div
           className="mx-auto w-full max-w-[1400px]"
           initial={{ opacity: 0, y: 24 }}

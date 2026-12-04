@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion as Motion } from 'framer-motion';
 import {
   ExternalLink,
   MessageCircle,
@@ -8,41 +7,34 @@ import {
   Star,
 } from 'lucide-react';
 import { buildWhatsAppUrl, googleReviews } from '../data/site';
-
-const smoothCurve = [0.22, 1, 0.36, 1];
+import { LineReveal, Rise, ScrubWords } from '../components/Reveal';
 const stars = Array.from({ length: 5 }, (_, index) => index);
 
 const GoogleReviewsSection = () => {
   const [featuredReview, ...secondaryReviews] = googleReviews.highlights;
 
   return (
-    <section id="avaliacoes" className="bg-[#FAFAFA] px-6 py-20 text-black md:px-12 md:py-28">
+    <section id="avaliacoes" className="bg-[#FBF9F6] px-6 py-24 text-black md:px-12 md:py-36">
       <div className="mx-auto w-full max-w-[1400px]">
         <div className="grid gap-10 lg:grid-cols-[0.86fr_1.14fr] lg:items-end">
-          <Motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10%' }}
-            transition={{ duration: 0.7, ease: smoothCurve }}
+          <Rise
           >
             <span className="mb-5 block text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-400">
               Avaliações no Google
             </span>
-            <h2 className="max-w-3xl text-4xl font-light leading-tight tracking-tight text-neutral-950 md:text-6xl">
-              Avaliações reais de quem já passou pelo atendimento.
-            </h2>
+            <LineReveal
+              as="h2"
+              text="Avaliações reais de quem já passou pelo atendimento."
+              className="block max-w-3xl text-4xl font-light leading-[1.05] tracking-tight text-neutral-950 md:text-6xl"
+            />
             <p className="mt-6 max-w-xl text-sm font-light leading-relaxed text-neutral-500 md:text-base">
               Os depoimentos públicos destacam acolhimento, capricho nos detalhes,
               consultório confortável e dedicação no atendimento.
             </p>
-          </Motion.div>
+          </Rise>
 
-          <Motion.article
-            className="relative border-y border-neutral-200 bg-white/60 py-7 md:py-9"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10%' }}
-            transition={{ duration: 0.75, delay: 0.06, ease: smoothCurve }}
+          <Rise as="article"
+            className="relative border-y border-neutral-200 py-7 md:py-9"
           >
             <div className="relative flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
               <div>
@@ -85,23 +77,22 @@ const GoogleReviewsSection = () => {
                 </a>
               </div>
             </div>
-          </Motion.article>
+          </Rise>
         </div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-          <Motion.figure
+        <div className="mt-20 grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <Rise as="figure"
             className="border-l-2 border-[#5700B0] pl-6 md:pl-8"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10%' }}
-            transition={{ duration: 0.65, ease: smoothCurve }}
           >
             <Quote className="mb-5 h-7 w-7 text-[#5700B0]" aria-hidden="true" />
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
               Trecho público em destaque
             </p>
-            <blockquote className="mt-4 max-w-xl text-3xl font-light leading-tight tracking-tight text-neutral-950 md:text-4xl">
-              "{featuredReview.quote}"
+            <blockquote className="mt-4">
+              <ScrubWords
+                text={`"${featuredReview.quote}"`}
+                className="max-w-2xl font-serif text-4xl italic leading-[1.08] tracking-tight text-neutral-950 md:text-6xl"
+              />
             </blockquote>
             <figcaption className="mt-6">
               <span className="block text-base font-medium text-neutral-950">
@@ -114,17 +105,13 @@ const GoogleReviewsSection = () => {
             <p className="mt-5 max-w-lg text-sm font-light leading-relaxed text-neutral-500">
               {featuredReview.summary}
             </p>
-          </Motion.figure>
+          </Rise>
 
           <div className="border-t border-neutral-200">
-            {secondaryReviews.map((review, index) => (
-              <Motion.article
+            {secondaryReviews.map((review) => (
+              <Rise as="article"
                 key={review.title}
                 className="grid gap-3 border-b border-neutral-200 py-6 md:grid-cols-[0.7fr_1fr_auto] md:items-start md:gap-6"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-10%' }}
-                transition={{ duration: 0.65, delay: index * 0.05, ease: smoothCurve }}
               >
                 <div>
                   <h3 className="text-sm font-semibold uppercase tracking-[0.18em] text-neutral-950">
@@ -145,7 +132,7 @@ const GoogleReviewsSection = () => {
                 <span className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5700B0]">
                   Avalia&ccedil;&atilde;o p&uacute;blica
                 </span>
-              </Motion.article>
+              </Rise>
             ))}
           </div>
         </div>

@@ -1,9 +1,9 @@
-import React from 'react';
-import { motion as Motion } from 'framer-motion';
+import React, { useRef } from 'react';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { siteInfo } from '../data/site';
+import { LineReveal, Rise } from '../components/Reveal';
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion';
 
-const smoothCurve = [0.22, 1, 0.36, 1];
 
 const footerLinks = [
   { label: 'Início', href: '/' },
@@ -13,26 +13,38 @@ const footerLinks = [
 ];
 
 const FooterSection = () => {
+  const ref = useRef(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.fromTo(
+        '[data-footer-word]',
+        { xPercent: 18 },
+        { xPercent: -12, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom bottom', scrub: true } }
+      );
+    },
+    { scope: ref }
+  );
+
   return (
-    <footer className="relative flex min-h-[78vh] w-full flex-col justify-between overflow-hidden bg-[#111] text-white">
-      <div className="absolute -right-[10%] top-[10%] select-none overflow-hidden font-serif text-[38vw] italic font-light leading-none text-white/5 pointer-events-none">
+    <footer ref={ref} data-nav="dark" className="relative flex min-h-[86vh] w-full flex-col justify-between overflow-hidden bg-[#08070B] text-white">
+      <div data-footer-word className="absolute -right-[10%] top-[10%] select-none overflow-hidden font-serif text-[38vw] italic font-light leading-none text-white/[0.04] pointer-events-none">
         Miyuki
       </div>
 
       <div className="relative z-10 mx-auto flex w-full max-w-[1400px] flex-grow flex-col justify-center px-6 py-20 md:px-12">
-        <Motion.div
+        <Rise
           className="mx-auto max-w-4xl text-center"
-          initial={{ opacity: 0, scale: 0.96, y: 20 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          viewport={{ once: true, margin: '-10%' }}
-          transition={{ duration: 1.1, ease: smoothCurve }}
         >
           <span className="mb-5 block text-[10px] font-semibold uppercase tracking-[0.24em] text-white/40">
             Agendamento
           </span>
-          <h2 className="text-4xl font-light leading-tight tracking-tight sm:text-5xl md:text-7xl">
-            O primeiro passo é entender o que o seu sorriso precisa.
-          </h2>
+          <LineReveal
+            as="h2"
+            text="O primeiro passo é entender o que o seu sorriso precisa."
+            className="block text-4xl font-light leading-[1.04] tracking-tight sm:text-5xl md:text-7xl"
+          />
           <p className="mx-auto mt-7 max-w-2xl text-sm font-light leading-relaxed text-neutral-400 md:text-base">
             Agende uma avaliação em Três Lagoas e receba um plano claro para cuidar
             da estética, função e saúde do seu sorriso.
@@ -45,7 +57,7 @@ const FooterSection = () => {
           >
             Agendar avaliação
           </WhatsAppButton>
-        </Motion.div>
+        </Rise>
       </div>
 
       <div className="relative z-10 mt-auto w-full border-t border-white/10">

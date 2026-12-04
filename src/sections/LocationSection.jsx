@@ -1,10 +1,9 @@
 import React from 'react';
-import { motion as Motion } from 'framer-motion';
 import { AtSign, Clock, MapPin, Navigation, Phone } from 'lucide-react';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { siteInfo } from '../data/site';
+import { LineReveal, Rise, Unveil } from '../components/Reveal';
 
-const smoothCurve = [0.22, 1, 0.36, 1];
 const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteInfo.mapQuery)}`;
 const mapEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(siteInfo.mapQuery)}&output=embed`;
 
@@ -14,21 +13,19 @@ const LocationSection = ({ detailed = false }) => {
     : 'Atendimento mediante agendamento. Para confirmar disponibilidade e combinar o melhor horário, fale diretamente pelo WhatsApp antes de se deslocar até a clínica.';
 
   return (
-    <section id="localizacao" className="bg-[#FAFAFA] px-6 py-20 text-black md:px-12 md:py-28">
+    <section id="localizacao" className="bg-[#FBF9F6] px-6 py-24 text-black md:px-12 md:py-36">
       <div className="mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
-        <Motion.div
+        <Rise
           className="flex flex-col justify-center"
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-10%' }}
-          transition={{ duration: 0.9, ease: smoothCurve }}
         >
           <span className="mb-4 block text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-400">
             Localização
           </span>
-          <h2 className="max-w-2xl text-4xl font-light leading-tight tracking-tight text-neutral-900 md:text-5xl">
-            Atendimento no Terrace Business Center, em Três Lagoas.
-          </h2>
+          <LineReveal
+            as="h2"
+            text="Atendimento no Terrace Business Center, em Três Lagoas."
+            className="block max-w-2xl text-4xl font-light leading-[1.05] tracking-tight text-neutral-950 md:text-6xl"
+          />
           <p className="mt-6 max-w-xl text-sm font-light leading-relaxed text-neutral-500 md:text-base">
             A clínica recebe pacientes para avaliação odontológica, estética dental,
             reabilitação oral, bruxismo e implantes em uma localização de fácil
@@ -106,23 +103,20 @@ const LocationSection = ({ detailed = false }) => {
             <AtSign className="h-4 w-4" aria-hidden="true" />
             Instagram
           </a>
-        </Motion.div>
+        </Rise>
 
-        <Motion.div
-          className="min-h-[360px] overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] md:min-h-[520px]"
-          initial={{ opacity: 0, scale: 0.98 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: '-10%' }}
-          transition={{ duration: 1, ease: smoothCurve, delay: 0.1 }}
+        <Unveil
+          from="right"
+          className="map-frame min-h-[360px] overflow-hidden bg-neutral-200 md:min-h-[560px]"
         >
           <iframe
             title="Mapa da clínica odontológica em Três Lagoas"
             src={mapEmbedUrl}
-            className="h-full min-h-[360px] w-full border-0 md:min-h-[520px]"
+            className="h-full min-h-[360px] w-full border-0 md:min-h-[560px]"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
-        </Motion.div>
+        </Unveil>
       </div>
     </section>
   );

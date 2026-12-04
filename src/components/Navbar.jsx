@@ -18,14 +18,37 @@ const navLinks = [
 const Navbar = ({ currentPath = '/' }) => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dark, setDark] = useState(false);
   const menuButtonRef = useRef(null);
+  const headerRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 32);
-    handleScroll();
+    let frame = 0;
+    // A barra troca de tom conforme a seção que passa por baixo dela (escura ou clara).
+    const update = () => {
+      frame = 0;
+      setScrolled(window.scrollY > 32);
+      const under = document
+        .elementsFromPoint(window.innerWidth / 2, 40)
+        .find((el) => !headerRef.current?.contains(el));
+      setDark(Boolean(under?.closest('[data-nav="dark"]')));
+    };
+    const handleScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    const late = window.setTimeout(update, 400);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    window.addEventListener('resize', handleScroll);
+    return () => {
+      window.clearTimeout(late);
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
+  }, [currentPath]);
+
+  const onDark = dark && !menuOpen;
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -40,6 +63,7 @@ const Navbar = ({ currentPath = '/' }) => {
 
   return (
     <Motion.header
+      ref={headerRef}
       className="fixed left-0 right-0 top-0 z-50 flex justify-center px-4 pt-4 md:px-6 md:pt-5"
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -48,11 +72,18 @@ const Navbar = ({ currentPath = '/' }) => {
       <nav
         className="relative flex w-full max-w-[1400px] items-center justify-between rounded-full px-4 py-3 transition-all duration-700 md:px-6"
         style={{
-          background: scrolled || menuOpen ? 'rgba(255,255,255,0.82)' : 'rgba(255,255,255,0)',
+          background:
+            scrolled || menuOpen
+              ? onDark
+                ? 'rgba(14,11,18,0.55)'
+                : 'rgba(255,255,255,0.82)'
+              : 'rgba(255,255,255,0)',
           backdropFilter: scrolled || menuOpen ? 'blur(20px)' : 'blur(0px)',
           boxShadow:
             scrolled || menuOpen
-              ? '0 4px 30px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.05)'
+              ? onDark
+                ? '0 0 0 1px rgba(255,255,255,0.08)'
+                : '0 4px 30px rgba(0,0,0,0.05), 0 0 0 1px rgba(0,0,0,0.05)'
               : 'none',
         }}
         aria-label="Navegação principal"
@@ -76,7 +107,13 @@ const Navbar = ({ currentPath = '/' }) => {
                   href={link.href}
                   className={[
                     'text-[10px] font-semibold uppercase tracking-[0.22em] transition-colors duration-300',
-                    active ? 'text-black' : 'text-neutral-500 hover:text-black',
+                    onDark
+                      ? active
+                        ? 'text-white'
+                        : 'text-white/55 hover:text-white'
+                      : active
+                        ? 'text-black'
+                        : 'text-neutral-500 hover:text-black',
                   ].join(' ')}
                   aria-current={active ? 'page' : undefined}
                 >
@@ -92,7 +129,10 @@ const Navbar = ({ currentPath = '/' }) => {
             href={buildWhatsAppUrl('Olá, Dra. Amanda! Gostaria de agendar uma avaliação odontológica.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-white transition-all duration-500 hover:bg-[#5700B0]"
+            className={[
+              'inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.22em] transition-all duration-500',
+              onDark ? 'bg-white text-black hover:bg-[#CDB8F5]' : 'bg-black text-white hover:bg-[#5700B0]',
+            ].join(' ')}
           >
             <CalendarCheck className="h-4 w-4" aria-hidden="true" />
             Agendar
@@ -101,7 +141,12 @@ const Navbar = ({ currentPath = '/' }) => {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white/70 text-black transition-colors duration-300 hover:border-[#5700B0] hover:text-[#5700B0] md:hidden"
+          className={[
+            'inline-flex h-10 w-10 items-center justify-center rounded-full border transition-colors duration-300 md:hidden',
+            onDark
+              ? 'border-white/15 bg-white/10 text-white'
+              : 'border-black/10 bg-white/70 text-black hover:border-[#5700B0] hover:text-[#5700B0]',
+          ].join(' ')}
           ref={menuButtonRef}
           aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={menuOpen}

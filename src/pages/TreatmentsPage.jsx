@@ -35,7 +35,7 @@ const patientNeeds = [
 const TreatmentsPage = () => {
   return (
     <>
-      <section className="bg-[#FAFAFA] px-6 pb-16 pt-32 text-black md:px-12 md:pb-24 md:pt-40">
+      <section className="bg-[#F6F0E9] px-6 pb-16 pt-32 text-black md:px-12 md:pb-24 md:pt-40">
         <div className="mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[1fr_0.72fr] lg:items-end">
           <Motion.div
             initial={{ opacity: 0, y: 24 }}
@@ -82,7 +82,7 @@ const TreatmentsPage = () => {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-16 text-black md:px-12 md:py-24">
+      <section className="bg-[#FBF9F6] px-6 py-16 text-black md:px-12 md:py-24">
         <div className="mx-auto w-full max-w-[1400px]">
           <div className="mb-14 grid border-t border-neutral-200 md:grid-cols-2 xl:grid-cols-4">
             {patientNeeds.map((item, index) => (
@@ -174,7 +174,7 @@ const TreatmentsPage = () => {
 
       <TreatmentSeoSection />
 
-      <section className="bg-[#111] px-6 py-16 text-white md:px-12 md:py-24">
+      <section className="bg-[#08070B] px-6 py-16 text-white md:px-12 md:py-24">
         <div className="mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
             <SearchCheck className="mb-6 h-7 w-7 text-[#A855F7]" aria-hidden="true" />
@@ -202,7 +202,7 @@ const TreatmentsPage = () => {
 
       <FaqSection />
 
-      <section className="bg-white px-6 py-16 text-center text-black md:px-12 md:py-24">
+      <section className="bg-[#FBF9F6] px-6 py-16 text-center text-black md:px-12 md:py-24">
         <div className="mx-auto max-w-3xl">
           <h2 className="text-3xl font-light leading-tight tracking-tight text-neutral-950 md:text-5xl">
             Quer entender qual tratamento faz sentido para você?

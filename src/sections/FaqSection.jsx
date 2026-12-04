@@ -1,27 +1,24 @@
 import React from 'react';
-import { motion as Motion } from 'framer-motion';
 import { ChevronDown, MessageCircle } from 'lucide-react';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { faqItems } from '../data/site';
+import { LineReveal, Rise } from '../components/Reveal';
 
-const smoothCurve = [0.22, 1, 0.36, 1];
 
 const FaqSection = () => {
   return (
-    <section id="duvidas" className="bg-white px-6 py-20 text-black md:px-12 md:py-28">
+    <section id="duvidas" className="bg-[#F6F0E9] px-6 py-24 text-black md:px-12 md:py-36">
       <div className="mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-        <Motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-10%' }}
-          transition={{ duration: 0.9, ease: smoothCurve }}
+        <Rise className="lg:sticky lg:top-32"
         >
           <span className="mb-5 block text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-400">
             Dúvidas frequentes
           </span>
-          <h2 className="max-w-3xl text-4xl font-light leading-tight tracking-tight text-neutral-950 md:text-6xl">
-            Respostas para decidir com mais segurança.
-          </h2>
+          <LineReveal
+            as="h2"
+            text="Respostas para decidir com mais segurança."
+            className="block max-w-3xl text-4xl font-light leading-[1.05] tracking-tight text-neutral-950 md:text-6xl"
+          />
           <p className="mt-6 max-w-xl text-sm font-light leading-relaxed text-neutral-500 md:text-base">
             A primeira consulta serve para transformar dúvidas soltas em um plano
             claro. Estes pontos ajudam você a entender quando vale falar pelo
@@ -35,17 +32,13 @@ const FaqSection = () => {
           >
             Tirar dúvida no WhatsApp
           </WhatsAppButton>
-        </Motion.div>
+        </Rise>
 
-        <div className="border-t border-neutral-200">
+        <div className="border-t border-neutral-300/70">
           {faqItems.map((item, index) => (
-            <Motion.details
+            <Rise as="details"
               key={item.question}
-              className="group border-b border-neutral-200 py-6 transition-colors duration-500 open:border-[#5700B0]/35"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-10%' }}
-              transition={{ duration: 0.7, delay: index * 0.05, ease: smoothCurve }}
+              className="faq-item group border-b border-neutral-300/70 py-7 transition-colors duration-500 open:border-[#5700B0]/35"
             >
               <summary className="grid cursor-pointer list-none grid-cols-[auto_1fr_auto] items-center gap-4">
                 <span className="font-serif text-2xl italic leading-none text-[#5700B0]/45 md:text-3xl">
@@ -62,12 +55,12 @@ const FaqSection = () => {
               <p className="mt-5 max-w-3xl pl-12 text-sm font-light leading-relaxed text-neutral-500 md:pl-16 md:text-base">
                 {item.answer}
               </p>
-            </Motion.details>
+            </Rise>
           ))}
         </div>
       </div>
 
-      <div className="mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-3 border-t border-neutral-200 pt-6 text-sm font-light leading-relaxed text-neutral-500">
+      <div className="mx-auto mt-10 flex w-full max-w-[1400px] items-center gap-3 border-t border-neutral-300/70 pt-6 text-sm font-light leading-relaxed text-neutral-500">
         <MessageCircle className="h-5 w-5 shrink-0 text-[#5700B0]" aria-hidden="true" />
         <p>
           Para casos com dor, dente quebrado, bruxismo intenso ou dúvida sobre

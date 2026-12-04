@@ -7,6 +7,7 @@ import GoogleReviewsSection from '../sections/GoogleReviewsSection';
 import TestimonialsSection from '../sections/TestimonialsSection';
 import FaqSection from '../sections/FaqSection';
 import LocationSection from '../sections/LocationSection';
+import TreatmentMarquee from '../components/TreatmentMarquee';
 
 const HomePage = () => {
   return (
@@ -14,6 +15,7 @@ const HomePage = () => {
       <HeroSection />
       <DifferentialsSection />
       <AboutSection />
+      <TreatmentMarquee />
       <ServicesSection />
       <GoogleReviewsSection />
       <TestimonialsSection />
