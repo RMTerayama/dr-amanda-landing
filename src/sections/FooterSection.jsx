@@ -52,6 +52,17 @@ const FooterSection = () => {
         <div className="mx-auto flex w-full max-w-[1400px] flex-col items-center justify-between gap-5 px-6 py-8 md:flex-row md:px-12">
           <div className="text-center text-[10px] font-light uppercase tracking-widest text-neutral-500 md:text-left">
             © {new Date().getFullYear()} {siteInfo.clinicName}. {siteInfo.addressLine}. {siteInfo.phoneDisplay}.
+            <span className="mt-2 block">
+              Desenvolvido por{' '}
+              <a
+                href="https://nexlanding.com.br/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-neutral-300 underline underline-offset-4 transition-colors duration-300 hover:text-white"
+              >
+                NexLanding
+              </a>
+            </span>
           </div>
 
           <div className="flex flex-wrap justify-center gap-x-7 gap-y-3">
