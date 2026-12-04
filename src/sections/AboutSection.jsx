@@ -1,24 +1,48 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { HeartHandshake, Sparkles } from 'lucide-react';
-import amandaPortrait from '../../imgAmanda/IMG_8849.JPG.jpeg';
+import amandaCor from '../assets/amanda-cor.webp';
 import { siteInfo } from '../data/site';
-import { LineReveal, MaskedImage, Rise } from '../components/Reveal';
+import { LineReveal, Rise } from '../components/Reveal';
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion';
 
-const AboutSection = () => (
+const AboutSection = () => {
+  const portraitRef = useRef(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      // Entra subindo de dentro do marfim e acompanha o scroll com um leve parallax.
+      gsap.fromTo(
+        '[data-about-img]',
+        { yPercent: 14, autoAlpha: 0 },
+        { yPercent: 0, autoAlpha: 1, duration: 1.8, ease: 'expo.out', scrollTrigger: { trigger: portraitRef.current, start: 'top 85%', once: true } }
+      );
+      gsap.fromTo(
+        portraitRef.current,
+        { yPercent: 4 },
+        { yPercent: -4, ease: 'none', scrollTrigger: { trigger: portraitRef.current, start: 'top bottom', end: 'bottom top', scrub: true } }
+      );
+    },
+    { scope: portraitRef }
+  );
+
+  return (
   <section id="quem-sou-eu" aria-labelledby="about-title" className="bg-[#F6F0E9] px-6 py-24 text-neutral-950 md:px-12 md:py-36">
     <div className="mx-auto grid w-full max-w-7xl gap-14 lg:grid-cols-[0.85fr_1.15fr] lg:items-start lg:gap-24">
-      <div className="relative mx-auto w-full max-w-md lg:sticky lg:top-28 lg:max-w-none">
-        <MaskedImage
-          src={amandaPortrait}
-          alt="Dra. Amanda Miyuki Terayama sentada em um ambiente acolhedor"
-          width="2400"
-          height="3600"
-          loading="lazy"
-          decoding="async"
-          from="bottom"
-          className="aspect-[2/3] rounded-t-full"
-          imgClassName="object-center"
-        />
+      <div className="relative mx-auto w-full max-w-md lg:sticky lg:top-24 lg:max-w-none">
+        {/* Sem moldura: o fundo branco da foto se funde ao marfim (multiply) e a base dissolve. */}
+        <div ref={portraitRef} className="about-portrait relative bg-[#F6F0E9]">
+          <img
+            data-about-img
+            src={amandaCor}
+            alt="Dra. Amanda Miyuki em clínica odontológica"
+            width="1122"
+            height="1402"
+            loading="lazy"
+            decoding="async"
+            className="w-full mix-blend-multiply"
+          />
+        </div>
         <Rise className="mt-7 flex items-start gap-3" delay={0.3}>
           <Sparkles className="mt-1 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
           <p className="font-serif text-2xl italic leading-snug text-neutral-800">Estética com naturalidade, saúde e função.</p>
@@ -46,6 +70,7 @@ const AboutSection = () => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 export default AboutSection;

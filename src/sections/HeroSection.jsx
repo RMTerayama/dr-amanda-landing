@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { ArrowRight, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import WhatsAppButton from '../components/WhatsAppButton';
-import drAmandaImg from '../assets/DrAmandaHero.webp';
+import amandaPb from '../assets/amanda-pb.webp';
+import amandaPb800 from '../assets/amanda-pb-800.webp';
 import { siteInfo } from '../data/site';
 import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion';
 
@@ -19,21 +20,20 @@ const HeroSection = () => {
       if (prefersReducedMotion()) return;
 
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 });
-      tl.fromTo('[data-hero-frame]', { clipPath: 'inset(100% 0% 0% 0% round 999px 999px 0 0)' }, { clipPath: 'inset(0% 0% 0% 0% round 999px 999px 0 0)', duration: 1.8, ease: 'expo.inOut' }, 0)
-        .from('[data-hero-img]', { scale: 1.35, duration: 2.4 }, 0.1)
+      // A foto surge do escuro, como num fade de cinema, e se acomoda com um zoom lento.
+      tl.fromTo('[data-hero-frame]', { autoAlpha: 0 }, { autoAlpha: 1, duration: 2.2, ease: 'power2.out' }, 0)
+        .from('[data-hero-img]', { scale: 1.18, duration: 3.2, ease: 'expo.out' }, 0)
         .from('[data-hero-line]', { yPercent: 110, duration: 1.3, stagger: 0.09 }, 0.45)
         .from('[data-hero-fade]', { autoAlpha: 0, y: 24, duration: 1.1, stagger: 0.08 }, 0.95)
-        .from('[data-hero-rule]', { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, 0.9)
-        .fromTo('[data-hero-arch]', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 2.4, ease: 'expo.inOut' }, 0.5);
+        .from('[data-hero-rule]', { scaleX: 0, duration: 1.4, ease: 'expo.inOut' }, 0.9);
 
       // Saída cinematográfica: o retrato se afasta e escurece, o texto sobe mais rápido (profundidade).
       const exit = gsap.timeline({
         scrollTrigger: { trigger: heroRef.current, start: 'top top', end: 'bottom top', scrub: true },
       });
       exit
-        .to('[data-hero-img]', { yPercent: 12, ease: 'none' }, 0)
-        .to('[data-hero-frame]', { scale: 0.9, autoAlpha: 0.35, ease: 'none' }, 0)
-        .to('[data-hero-arch-wrap]', { scale: 1.12, autoAlpha: 0, ease: 'none' }, 0)
+        .to('[data-hero-img]', { yPercent: 10, scale: 1.06, ease: 'none' }, 0)
+        .to('[data-hero-frame]', { autoAlpha: 0.25, ease: 'none' }, 0)
         .to('[data-hero-copy]', { yPercent: -18, autoAlpha: 0, ease: 'none' }, 0);
     },
     { scope: heroRef }
@@ -44,9 +44,26 @@ const HeroSection = () => {
       ref={heroRef}
       id="hero"
       data-nav="dark"
-      className="relative flex min-h-[100svh] w-full items-center overflow-hidden bg-[#08070B] px-5 pb-16 pt-28 text-white sm:px-6 md:px-12 md:pt-32"
+      className="relative flex min-h-[100svh] w-full items-end overflow-hidden bg-[#08070B] px-5 pb-16 pt-[54svh] text-white sm:px-6 md:px-12 lg:items-center lg:pt-32"
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] min-w-0 gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+      {/* Retrato sem moldura: ocupa a lateral e se dissolve no escuro da página. */}
+      <div
+        data-hero-frame
+        className="hero-portrait pointer-events-none absolute inset-x-0 top-0 h-[68svh] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[56%]"
+      >
+        <img
+          data-hero-img
+          src={amandaPb}
+          srcSet={`${amandaPb800} 800w, ${amandaPb} 1400w`}
+          sizes="(min-width: 1024px) 56vw, 100vw"
+          alt="Dra. Amanda Miyuki Terayama sentada em um ambiente acolhedor"
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-cover object-[58%_38%] brightness-[0.82] contrast-[1.05]"
+        />
+      </div>
+
+      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] min-w-0 gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div data-hero-copy className="min-w-0">
           <div data-hero-fade className="mb-8 inline-flex max-w-full items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.26em] text-white/55">
             <MapPin className="h-4 w-4 shrink-0 text-[#CDB8F5]" aria-hidden="true" />
@@ -111,48 +128,16 @@ const HeroSection = () => {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[320px] sm:max-w-[380px] lg:max-w-[460px]">
-          <svg
-            data-hero-arch-wrap
-            className="pointer-events-none absolute -inset-x-4 -top-4 aspect-[4/5] w-[calc(100%+2rem)] overflow-visible"
-            viewBox="0 0 100 125"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path
-              data-hero-arch
-              d="M0 125 V50 A50 50 0 0 1 100 50 V125"
-              fill="none"
-              stroke="#CDB8F5"
-              strokeOpacity="0.6"
-              strokeWidth="0.3"
-              pathLength="1"
-              strokeDasharray="1"
-            />
-          </svg>
-          <div
-            data-hero-frame
-            className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-white"
-            style={{ clipPath: 'inset(0% 0% 0% 0% round 999px 999px 0 0)' }}
-          >
-            <img
-              data-hero-img
-              src={drAmandaImg}
-              alt="Dra. Amanda Miyuki em clínica odontológica"
-              fetchPriority="high"
-              decoding="async"
-              className="h-full w-full object-cover object-top"
-            />
-          </div>
-          <div data-hero-fade className="mt-6 border-l border-[#CDB8F5]/60 pl-5">
-            <span className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.24em] text-white/40">
-              Avaliação com planejamento
-            </span>
-            <p className="max-w-sm text-sm font-light leading-relaxed text-white/75">
-              Antes de indicar um tratamento, a consulta avalia estética, mordida,
-              saúde bucal e seus objetivos.
-            </p>
-          </div>
+        <div className="hidden lg:block" aria-hidden="true" />
+
+        <div data-hero-fade className="border-l border-[#CDB8F5]/60 pl-5 lg:absolute lg:bottom-0 lg:right-0 lg:max-w-xs">
+          <span className="mb-2 block text-[9px] font-semibold uppercase tracking-[0.24em] text-white/50">
+            Avaliação com planejamento
+          </span>
+          <p className="max-w-sm text-sm font-light leading-relaxed text-white/80">
+            Antes de indicar um tratamento, a consulta avalia estética, mordida,
+            saúde bucal e seus objetivos.
+          </p>
         </div>
       </div>
 
