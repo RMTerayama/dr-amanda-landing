@@ -7,6 +7,9 @@ import GoogleReviewsSection from '../sections/GoogleReviewsSection';
 import TestimonialsSection from '../sections/TestimonialsSection';
 import FaqSection from '../sections/FaqSection';
 import LocationSection from '../sections/LocationSection';
+import TreatmentMarquee from '../components/TreatmentMarquee';
+import SceneTransitions from '../components/SceneTransitions';
+import ChapterRail from '../components/ChapterRail';
 
 const HomePage = () => {
   return (
@@ -14,11 +17,14 @@ const HomePage = () => {
       <HeroSection />
       <DifferentialsSection />
       <AboutSection />
+      <TreatmentMarquee />
       <ServicesSection />
       <GoogleReviewsSection />
       <TestimonialsSection />
       <FaqSection />
       <LocationSection />
+      <SceneTransitions />
+      <ChapterRail />
     </>
   );
 };

@@ -11,12 +11,14 @@ const StickyMobileCTA = () => {
   useEffect(() => {
     const handleScroll = () => {
       const servicesSection = document.getElementById('services');
+      const sequence = document.getElementById('diferenciais')?.getBoundingClientRect();
+      const sequenceVisible = sequence ? sequence.top < window.innerHeight && sequence.bottom > 0 : false;
       const servicesRect = servicesSection?.getBoundingClientRect();
       const servicesVisible = servicesRect
         ? servicesRect.top < window.innerHeight && servicesRect.bottom > 0
         : false;
 
-      setVisible(window.scrollY > 520 && !servicesVisible);
+      setVisible(window.scrollY > 520 && !servicesVisible && !sequenceVisible);
     };
 
     handleScroll();

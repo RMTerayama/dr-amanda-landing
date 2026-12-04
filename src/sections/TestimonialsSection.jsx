@@ -1,8 +1,7 @@
-import React from 'react';
-import { motion as Motion } from 'framer-motion';
+import React, { useRef } from 'react';
 import { ClipboardCheck, MessageCircle, SearchCheck } from 'lucide-react';
-
-const smoothCurve = [0.22, 1, 0.36, 1];
+import { LineReveal, Rise } from '../components/Reveal';
+import { gsap, prefersReducedMotion, useGSAP } from '../lib/motion';
 
 const steps = [
   {
@@ -28,63 +27,89 @@ const steps = [
 const iconSet = [MessageCircle, SearchCheck, ClipboardCheck];
 
 const TestimonialsSection = () => {
-  return (
-    <section id="testimonials" className="relative w-full overflow-hidden bg-[#17131B] px-6 py-20 text-white md:px-12 md:py-28">
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
-        style={{
-          backgroundImage:
-            'linear-gradient(135deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 100%)',
-          backgroundSize: '26px 26px',
-        }}
-      />
+  const ref = useRef(null);
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] gap-14 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
-        <Motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: smoothCurve }}
-        >
-          <span className="mb-5 block text-[10px] font-semibold uppercase tracking-[0.24em] text-white/60 md:text-xs">
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      // A linha do processo se desenha com o scroll e recua ao voltar.
+      gsap.fromTo(
+        '[data-steps-line]',
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: 'none',
+          scrollTrigger: { trigger: '[data-steps]', start: 'top 70%', end: 'bottom 60%', scrub: true },
+        }
+      );
+      gsap.utils.toArray('[data-step]').forEach((step) => {
+        gsap.fromTo(
+          step.querySelector('[data-step-dot]'),
+          { backgroundColor: '#08070B', color: 'rgba(255,255,255,0.35)', borderColor: 'rgba(255,255,255,0.15)' },
+          {
+            backgroundColor: '#CDB8F5',
+            color: '#08070B',
+            borderColor: '#CDB8F5',
+            ease: 'none',
+            scrollTrigger: { trigger: step, start: 'top 68%', end: 'top 58%', scrub: true },
+          }
+        );
+        gsap.fromTo(step.querySelector('[data-step-body]'), { autoAlpha: 0.25, x: 30 }, {
+          autoAlpha: 1,
+          x: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: step, start: 'top 85%', end: 'top 55%', scrub: true },
+        });
+      });
+    },
+    { scope: ref }
+  );
+
+  return (
+    <section ref={ref} id="testimonials" data-nav="dark" className="relative w-full overflow-hidden bg-[#08070B] px-6 py-24 text-white md:px-12 md:py-36">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1400px] gap-16 lg:grid-cols-[0.82fr_1.18fr] lg:items-start">
+        <div className="lg:sticky lg:top-32">
+          <Rise as="span" className="mb-5 block text-[10px] font-semibold uppercase tracking-[0.28em] text-[#CDB8F5]/70 md:text-xs">
             Como funciona a avaliação
-          </span>
-          <h2 className="max-w-3xl text-4xl font-light leading-tight tracking-tight md:text-6xl">
-            Da primeira mensagem ao plano de tratamento.
-          </h2>
-          <p className="mt-6 max-w-xl text-sm font-light leading-relaxed text-white/72 md:text-base">
+          </Rise>
+          <LineReveal
+            as="h2"
+            text="Da primeira mensagem ao plano de tratamento."
+            className="block max-w-3xl text-4xl font-light leading-[1.05] tracking-tight md:text-6xl"
+          />
+          <Rise as="p" className="mt-7 max-w-xl text-sm font-light leading-relaxed text-white/60 md:text-base" delay={0.15}>
             A consulta segue uma ordem simples: entender sua queixa, examinar o que
             influencia o resultado e só então conversar sobre possibilidades reais
             de tratamento.
-          </p>
-        </Motion.div>
+          </Rise>
+        </div>
 
-        <ol className="relative border-l border-white/15">
+        <ol data-steps className="relative">
+          <span className="absolute bottom-0 left-[19px] top-0 w-px bg-white/10" aria-hidden="true" />
+          <span data-steps-line className="absolute bottom-0 left-[19px] top-0 w-px origin-top bg-[#CDB8F5]" aria-hidden="true" />
           {steps.map((step, index) => {
             const Icon = iconSet[index] || MessageCircle;
 
             return (
-              <Motion.li
-                key={step.title}
-                className="relative pb-12 pl-8 last:pb-0 md:pl-10"
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-10%' }}
-                transition={{ duration: 0.72, delay: index * 0.08, ease: smoothCurve }}
-              >
-                <span className="absolute -left-[21px] flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-[#17131B] text-[#B78CFF]">
+              <li key={step.title} data-step className="relative pb-20 pl-16 last:pb-0 md:pl-20">
+                <span
+                  data-step-dot
+                  className="absolute left-0 top-0 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#08070B] text-white/40"
+                >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="mb-3 block text-[10px] font-semibold uppercase tracking-[0.22em] text-white/55">
-                  0{index + 1} / {step.label}
-                </span>
-                <h3 className="text-2xl font-light tracking-tight text-white md:text-3xl">
-                  {step.title}
-                </h3>
-                <p className="mt-4 max-w-2xl text-sm font-light leading-relaxed text-white/72 md:text-base">
-                  {step.description}
-                </p>
-              </Motion.li>
+                <div data-step-body>
+                  <span className="mb-4 block text-[10px] font-semibold uppercase tracking-[0.24em] text-white/45">
+                    0{index + 1} / {step.label}
+                  </span>
+                  <h3 className="text-3xl font-light leading-tight tracking-tight text-white md:text-5xl">
+                    {step.title}
+                  </h3>
+                  <p className="mt-5 max-w-2xl text-sm font-light leading-relaxed text-white/65 md:text-lg">
+                    {step.description}
+                  </p>
+                </div>
+              </li>
             );
           })}
         </ol>

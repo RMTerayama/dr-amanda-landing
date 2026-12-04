@@ -9,7 +9,7 @@ const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURICompo
 
 const ContactPage = () => {
   return (
-    <section className="min-h-screen bg-[#FAFAFA] px-6 pb-20 pt-32 text-black md:px-12 md:pb-28 md:pt-40">
+    <section className="min-h-screen bg-[#F6F0E9] px-6 pb-20 pt-32 text-black md:px-12 md:pb-28 md:pt-40">
       <div className="mx-auto grid w-full max-w-[1400px] gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <Motion.div
           initial={{ opacity: 0, y: 24 }}

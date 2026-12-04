@@ -1,15 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { motion as Motion } from 'framer-motion';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
-import { ArrowRight, Check, ChevronsLeftRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, ChevronsLeftRight } from 'lucide-react';
 import WhatsAppButton from '../components/WhatsAppButton';
+import { LineReveal, Rise, Unveil } from '../components/Reveal';
 import { buildWhatsAppUrl, featuredTreatments } from '../data/site';
-
-const smoothCurve = [0.22, 1, 0.36, 1];
-
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+import { gsap } from '../lib/motion';
 
 const SplitSlider = ({
   beforeImg,
@@ -105,7 +99,7 @@ const SplitSlider = ({
         alt={`Depois do tratamento ${title}`}
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+        className="absolute inset-0 h-full w-full object-cover"
         style={{ objectPosition: afterObjectPosition }}
       />
       <img
@@ -113,7 +107,7 @@ const SplitSlider = ({
         alt={`Antes do tratamento ${title}`}
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+        className="absolute inset-0 h-full w-full object-cover"
         style={{
           clipPath: `inset(0 ${100 - split}% 0 0)`,
           objectPosition: beforeObjectPosition,
@@ -156,16 +150,19 @@ const SplitSlider = ({
   );
 };
 
-const FeaturedTreatmentCard = ({ service }) => {
+const FeaturedTreatmentRow = ({ service, index }) => {
   const hasVisual = Boolean(service.beforeImg && service.afterImg);
-  const hasImage = Boolean(service.image);
+  const reversed = index % 2 === 1;
 
   return (
-    <article
-      data-treatment-card
-      className="group flex min-h-[430px] flex-col overflow-hidden rounded-lg border border-neutral-200 bg-[#FAFAFA] transition-all duration-500 hover:border-[#5700B0]/30 hover:bg-white hover:shadow-[0_24px_60px_rgba(87,0,176,0.1)]"
-    >
-      <div className="h-56 overflow-hidden border-b border-neutral-200 bg-neutral-100 md:h-64">
+    <article className="grid gap-10 border-t border-neutral-300/70 py-14 md:py-20 lg:grid-cols-2 lg:items-center lg:gap-20">
+      <Unveil
+        from={reversed ? 'right' : 'left'}
+        className={[
+          'relative aspect-[4/3] overflow-hidden rounded-[2px] bg-neutral-200',
+          reversed ? 'lg:order-2' : '',
+        ].join(' ')}
+      >
         {hasVisual ? (
           <SplitSlider
             beforeImg={service.beforeImg}
@@ -174,169 +171,113 @@ const FeaturedTreatmentCard = ({ service }) => {
             beforeObjectPosition={service.beforeObjectPosition || service.objectPosition}
             afterObjectPosition={service.afterObjectPosition || service.objectPosition}
           />
-        ) : hasImage ? (
+        ) : (
           <img
             src={service.image}
             alt={service.imageAlt || service.title}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover"
             style={{ objectPosition: service.objectPosition || 'center center' }}
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-white">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#5700B0]/10 text-[#5700B0] transition-transform duration-500 group-hover:scale-105">
-              <Sparkles className="h-8 w-8" aria-hidden="true" />
-            </div>
-          </div>
         )}
-      </div>
+      </Unveil>
 
-      <div className="flex flex-grow flex-col p-6">
-        <span className="mb-3 text-[9px] font-semibold uppercase tracking-[0.22em] text-neutral-400">
-          {service.eyebrow}
-        </span>
-        <h3 className="text-2xl font-light tracking-tight text-neutral-950 transition-colors duration-300 group-hover:text-[#5700B0]">
-          {service.title}
-        </h3>
-        <p className="mt-4 flex-grow text-sm font-light leading-relaxed text-neutral-500">
-          {service.description}
-        </p>
-        {service.points && (
-          <ul className="mt-5 grid gap-2 border-t border-neutral-200 pt-5">
-            {service.points.map((point) => (
-              <li key={point} className="flex items-start gap-2 text-xs font-light leading-relaxed text-neutral-700">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#5700B0]" aria-hidden="true" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <a
-          href={buildWhatsAppUrl(
-            `Olá, Dra. Amanda! Gostaria de saber se ${service.title} é indicado para o meu caso.`
+      <div className={reversed ? 'lg:order-1' : ''}>
+        <Rise className="flex items-baseline gap-5">
+          <span className="font-serif text-6xl italic leading-none text-brand-600/30 md:text-7xl">0{index + 1}</span>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-500">
+            {service.eyebrow}
+          </span>
+        </Rise>
+        <LineReveal
+          as="h3"
+          text={service.title}
+          className="mt-6 block max-w-xl text-3xl font-light leading-[1.08] tracking-tight text-neutral-950 md:text-5xl"
+        />
+        <Rise y={24} delay={0.1}>
+          <p className="mt-6 max-w-lg text-sm font-light leading-relaxed text-neutral-600 md:text-base">
+            {service.description}
+          </p>
+          {service.points && (
+            <ul className="mt-8 max-w-lg divide-y divide-neutral-300/70 border-y border-neutral-300/70">
+              {service.points.map((point) => (
+                <li key={point} className="flex items-center gap-3 py-3 text-sm font-light text-neutral-800">
+                  <Check className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
           )}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5700B0] transition-colors duration-300 hover:text-black"
-        >
-          Tirar dúvidas pelo WhatsApp
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </a>
+          <a
+            href={buildWhatsAppUrl(
+              `Olá, Dra. Amanda! Gostaria de saber se ${service.title} é indicado para o meu caso.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-8 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-600 transition-colors duration-300 hover:text-black"
+          >
+            Tirar dúvidas pelo WhatsApp
+            <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1" aria-hidden="true" />
+          </a>
+        </Rise>
       </div>
     </article>
   );
 };
 
-const ServicesSection = () => {
-  const servicesRef = useRef(null);
-
-  useGSAP(
-    () => {
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (prefersReducedMotion) {
-        return;
-      }
-
-      const grid = servicesRef.current.querySelector('[data-treatment-grid]');
-      const cards = gsap.utils.toArray('[data-treatment-card]');
-
-      gsap.set(cards, { autoAlpha: 0, y: 34 });
-
-      const revealCards = () => {
-        gsap.to(cards, {
-          autoAlpha: 1,
-          y: 0,
-          duration: 0.76,
-          ease: 'power3.out',
-          stagger: 0.08,
-          overwrite: true,
-        });
-      };
-
-      if (ScrollTrigger.isInViewport(grid, 0.1)) {
-        revealCards();
-        return;
-      }
-
-      ScrollTrigger.create({
-        trigger: grid,
-        start: 'top 82%',
-        once: true,
-        onEnter: revealCards,
-      });
-    },
-    { scope: servicesRef }
-  );
-
-  return (
-    <section
-      ref={servicesRef}
-      id="services"
-      className="relative bg-white px-6 py-20 text-black md:px-12 md:py-28"
-    >
-      <div className="mx-auto w-full max-w-[1400px]">
-        <div className="mb-10 flex flex-col justify-between gap-6 md:mb-14 lg:flex-row lg:items-end">
-          <Motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10%' }}
-            transition={{ duration: 0.9, ease: smoothCurve }}
-          >
-            <span className="mb-4 block text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-400">
-              Tratamentos principais
-            </span>
-            <h2 className="max-w-4xl text-4xl font-light leading-tight tracking-tight text-neutral-900 md:text-5xl lg:text-6xl">
-              Tratamentos para melhorar estética, conforto e confiança ao sorrir.
-            </h2>
-          </Motion.div>
-
-          <Motion.p
-            className="max-w-md text-sm font-light leading-relaxed text-neutral-500 lg:text-right"
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-10%' }}
-            transition={{ duration: 0.9, delay: 0.1, ease: smoothCurve }}
-          >
-            Se você busca clarear os dentes, corrigir formato, tratar desgaste,
-            bruxismo ou recuperar função, a avaliação ajuda a indicar o caminho
-            mais seguro para o seu caso.
-          </Motion.p>
+const ServicesSection = () => (
+  <section id="services" className="relative bg-[#F6F0E9] px-6 py-24 text-black md:px-12 md:py-32">
+    <div className="mx-auto w-full max-w-[1400px]">
+      <div className="mb-14 flex flex-col justify-between gap-8 lg:mb-20 lg:flex-row lg:items-end">
+        <div>
+          <Rise as="span" className="mb-5 block text-[10px] font-semibold uppercase tracking-[0.24em] text-neutral-500">
+            Tratamentos principais
+          </Rise>
+          <LineReveal
+            as="h2"
+            text="Tratamentos para melhorar estética, conforto e confiança ao sorrir."
+            className="block max-w-4xl text-4xl font-light leading-[1.05] tracking-tight text-neutral-950 md:text-6xl lg:text-7xl"
+          />
         </div>
-
-        <div data-treatment-grid className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-          {featuredTreatments.map((service) => (
-            <FeaturedTreatmentCard key={service.title} service={service} />
-          ))}
-        </div>
-
-        <div className="mt-10 flex flex-col items-start justify-between gap-5 border-t border-neutral-200 pt-7 md:flex-row md:items-center">
-          <p className="max-w-2xl text-sm font-light leading-relaxed text-neutral-500">
-            Não sabe exatamente qual tratamento precisa? Veja a lista completa ou
-            fale pelo WhatsApp para explicar sua necessidade inicial antes da
-            avaliação.
-          </p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href="/tratamentos"
-              className="inline-flex items-center justify-center gap-3 rounded-full border border-black/15 px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-black transition-colors duration-500 hover:border-[#5700B0] hover:text-[#5700B0]"
-            >
-              Ver lista completa
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <WhatsAppButton
-              variant="purple"
-              message="Olá, Dra. Amanda! Gostaria de agendar uma avaliação e entender qual tratamento é indicado para mim."
-            >
-              Agendar avaliação
-            </WhatsAppButton>
-          </div>
-        </div>
+        <Rise as="p" className="max-w-md text-sm font-light leading-relaxed text-neutral-600 lg:text-right" delay={0.15}>
+          Se você busca clarear os dentes, corrigir formato, tratar desgaste,
+          bruxismo ou recuperar função, a avaliação ajuda a indicar o caminho
+          mais seguro para o seu caso.
+        </Rise>
       </div>
-    </section>
-  );
-};
+
+      <div>
+        {featuredTreatments.map((service, index) => (
+          <FeaturedTreatmentRow key={service.title} service={service} index={index} />
+        ))}
+      </div>
+
+      <Rise className="flex flex-col items-start justify-between gap-6 border-t border-neutral-300/70 pt-10 md:flex-row md:items-center">
+        <p className="max-w-2xl text-sm font-light leading-relaxed text-neutral-600">
+          Não sabe exatamente qual tratamento precisa? Veja a lista completa ou
+          fale pelo WhatsApp para explicar sua necessidade inicial antes da
+          avaliação.
+        </p>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <a
+            href="/tratamentos"
+            className="inline-flex items-center justify-center gap-3 rounded-full border border-black/15 px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-black transition-colors duration-500 hover:border-[#5700B0] hover:text-[#5700B0]"
+          >
+            Ver lista completa
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <WhatsAppButton
+            variant="purple"
+            message="Olá, Dra. Amanda! Gostaria de agendar uma avaliação e entender qual tratamento é indicado para mim."
+          >
+            Agendar avaliação
+          </WhatsAppButton>
+        </div>
+      </Rise>
+    </div>
+  </section>
+);
 
 export default ServicesSection;
 

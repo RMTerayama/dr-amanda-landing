@@ -7,7 +7,7 @@ const smoothCurve = [0.22, 1, 0.36, 1];
 
 const TreatmentSeoSection = () => {
   return (
-    <section className="bg-[#FAFAFA] px-6 py-16 text-black md:px-12 md:py-24">
+    <section className="bg-[#F6F0E9] px-6 py-16 text-black md:px-12 md:py-24">
       <div className="mx-auto w-full max-w-[1400px]">
         <div className="mb-10 grid gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:items-end">
           <div>

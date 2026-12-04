@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    background: #08070b;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -50,4 +51,73 @@
   .text-label {
     @apply block text-xs font-bold uppercase tracking-[0.18em];
   }
+}
+
+/* Lenis controla o scroll suave; o smooth nativo atrapalharia os saltos de âncora. */
+html.lenis-on {
+  scroll-behavior: auto;
+}
+html.lenis-on body {
+  height: auto;
+}
+
+/* Grão de filme bem leve por cima de tudo: dá textura cinematográfica sem pesar. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-scroll-cue {
+  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scroll-cue {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+
+/* Mapa em tons neutros; ganha cor ao passar o mouse. */
+.map-frame iframe {
+  filter: grayscale(1) contrast(1.05);
+  transition: filter 0.8s ease;
+}
+.map-frame:hover iframe {
+  filter: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item[open] summary h3 {
+  color: #5700b0;
+}
+.faq-item p {
+  animation: faq-open 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Retrato do hero sem moldura: dissolve no escuro (embaixo no celular; à esquerda e embaixo no desktop). */
+.hero-portrait {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, #000 20%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0.4) 0%, #000 20%, #000 45%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .hero-portrait {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 42%), linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, #000 22%, #000 70%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0%, #000 42%), linear-gradient(to bottom, rgba(0,0,0,0.35) 0%, #000 22%, #000 70%, transparent 100%);
+    mask-composite: intersect;
+  }
+}
+
+.about-portrait {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
 }
